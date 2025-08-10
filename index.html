@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>APP Jonas - Gestor de Cotizaciones</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f4ff;
+    margin: 0; padding: 0;
+    color: #0d1b2a;
+  }
+  header {
+    background-color: #2563eb;
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+  }
+  header img {
+    height: 45px;
+    margin-right: 15px;
+  }
+  header h1 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.5rem;
+  }
+  main {
+    max-width: 900px;
+    margin: 20px auto 40px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+    padding: 20px;
+  }
+  h2 {
+    color: #2563eb;
+    margin-bottom: 10px;
+  }
+  label {
+    display: block;
+    margin-top: 15px;
+    font-weight: 600;
+  }
+  input[type="text"], input[type="email"], input[type="number"], textarea, select {
+    width: 100%;
+    padding: 8px 10px;
+    margin-top: 5px;
+    border: 2px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 1rem;
+    box-sizing: border-box;
+    transition: border-color 0.3s ease;
+  }
+  input[type="text"]:focus, input[type="email"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
+    border-color: #2563eb;
+    outline: none;
+  }
+  textarea {
+    resize: vertical;
+  }
+  .flex-row {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  .flex-grow {
+    flex-grow: 1;
+  }
+  button {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: background-color 0.3s ease;
+  }
+  button:hover {
+    background-color: #1e40af;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 8px;
+    text-align: left;
+  }
+  th {
+    background-color: #2563eb;
+    color: white;
+    font-weight: 700;
+  }
+  td.right {
+    text-align: right;
+  }
+  .small-btn {
+    background-color: #1e40af;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    margin-top: 0;
+  }
+  #logoPreview {
+    max-height: 70px;
+    margin-left: 15px;
+    border-radius: 6px;
+    display: none;
+    object-fit: contain;
+  }
+  .checkbox-label {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  iframe {
+    width: 100%;
+    height: 350px;
+    border: 1px solid #cbd5e1;
+    margin-top: 15px;
+    border-radius: 6px;
+  }
+  /* Scroll table */
+  .table-container {
+    max-height: 180px;
+    overflow-y: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img id="logoPreview" alt="Logo Empresa" />
+  <h1>APP Jonas - Gestor de Cotizaciones</h1>
+</header>
+
+<main>
+
+  <section>
+    <h2>Datos Empresa y Cliente</h2>
+    <label for="logoEmpresa">Logo de Empresa (PNG/JPG)</label>
+    <input type="file" id="logoEmpresa" accept="image/png, image/jpeg" />
+
+    <label for="empresaNombre">Nombre Empresa</label>
+    <input type="text" id="empresaNombre" placeholder="Ej: Constructora Jonas" />
+
+    <label for="empresaRUT">RUT Empresa</label>
+    <input type="text" id="empresaRUT" placeholder="Ej: 12.345.678-9" />
+
+    <label for="clienteNombre">Nombre Cliente</label>
+    <input type="text" id="clienteNombre" placeholder="Ej: Juan Pérez" />
+
+    <label for="clienteEmail">Email Cliente</label>
+    <input type="email" id="clienteEmail" placeholder="cliente@ejemplo.cl" />
+  </section>
+
+  <section>
+    <h2>Artículos Guardados</h2>
+    <div class="flex-row">
+      <input type="text" id="nuevoDescripcion" placeholder="Descripción artículo" class="flex-grow" />
+      <input type="number" id="nuevoPrecio" placeholder="Precio (CLP)" min="0" />
+      <button id="btnGuardarArticulo" class="small-btn" type="button">Guardar Artículo</button>
+    </div>
+    <div class="table-container">
+      <table id="tablaArticulos">
+        <thead><tr><th>Descripción</th><th>Precio (CLP)</th><th>Acción</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Crear Cotización</h2>
+    <div class="flex-row">
+      <select id="selectArticulos" class="flex-grow">
+        <option value="">-- Selecciona artículo --</option>
+      </select>
+      <input type="number" id="cantidadArticulo" placeholder="Cantidad" min="1" value="1" style="width:100px" />
+      <button id="btnAgregarItem" type="button" class="small-btn">Agregar a Cotización</button>
+    </div>
+
+    <div class="table-container">
+      <table id="tablaCotizacion">
+        <thead>
+          <tr>
+            <th>Descripción</th>
+            <th>Cantidad</th>
+            <th>Precio Unitario (CLP)</th>
+            <th>Subtotal (CLP)</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3" class="right"><b>Subtotal:</b></td>
+            <td id="subtotal" class="right">0</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td colspan="3" class="right"><b>IVA (19%):</b></td>
+            <td id="iva" class="right">0</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td colspan="3" class="right"><b>Total:</b></td>
+            <td id="total" class="right">0</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <label class="checkbox-label"><input type="checkbox" id="checkboxIVA" checked /> Incluir IVA (19%)</label>
+
+    <label for="observaciones">Observaciones</label>
+    <textarea id="observaciones" rows="3" placeholder="Escribe aquí observaciones..."></textarea>
+
+    <label for="condiciones">Condiciones</label>
+    <textarea id="condiciones" rows="3" placeholder="Escribe aquí condiciones..."></textarea>
+
+    <button id="btnExportarPDF" type="button">Exportar Cotización a PDF</button>
+    <button id="btnEnviarWhatsApp" type="button" style="background:#25d366; margin-left:10px;">Enviar por WhatsApp</button>
+    <button id="btnEnviarCorreo" type="button" style="background:#2563eb; margin-left:10px;">Enviar por Correo</button>
+
+    <iframe id="vistaPrevia" title="Vista previa cotización"></iframe>
+  </section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script>
+  // Variables globales
+  let items = [];
+  let articulosGuardados = [];
+  let numeroCotizacion = 1;
+  let logoBase64 = "";
+  const checkboxIVA = document.getElementById('checkboxIVA');
+  const vistaPrevia = document.getElementById('vistaPrevia');
+
+  // Función para formatear precios con separador de miles
+  function formateaPrecio(num) {
+    return num.toLocaleString('es-CL', { minimumFractionDigits: 0 });
+  }
+
+  // Guardar articulos en localStorage
+  function guardarArticulosLocal(){
+    localStorage.setItem('articulosGuardados', JSON.stringify(articulosGuardados));
+  }
+  // Cargar articulos desde localStorage
+  function cargarArticulosLocal(){
+    const guardados = localStorage.getItem('articulosGuardados');
+    if(guardados){
+      articulosGuardados = JSON.parse(guardados);
+    }
+  }
+
+  // Actualizar tabla articulos guardados
+  function actualizarTablaArticulos(){
+    const tbody = document.querySelector("#tablaArticulos tbody");
+    tbody.innerHTML = "";
+    articulosGuardados.forEach((art, index) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${art.descripcion}</td>
+        <td class="right">$${formateaPrecio(art.precio)}</td>
+        <td><button onclick="eliminarArticulo(${index})" class="small-btn" style="background:#ef4444;">Eliminar</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+  // Actualizar select articulos
+  function actualizarSelectArticulos(){
+    const select = document.getElementById("selectArticulos");
+    select.innerHTML = `<option value="">-- Selecciona artículo --</option>`;
+    articulosGuardados.forEach((art, index) => {
+      const opt = document.createElement('option');
+      opt.value = index;
+      opt.textContent = `${art.descripcion} - $${formateaPrecio(art.precio)}`;
+      select.appendChild(opt);
+    });
+  }
+  // Eliminar articulo guardado
+  function eliminarArticulo(index){
+    if(confirm("¿Eliminar artículo guardado?")){
+      articulosGuardados.splice(index,1);
+      guardarArticulosLocal();
+      actualizarTablaArticulos();
+      actualizarSelectArticulos();
+    }
+  }
+
+  // Guardar artículo nuevo
+  document.getElementById('btnGuardarArticulo').addEventListener('click', () => {
+    const desc = document.getElementById('nuevoDescripcion').value.trim();
+    const precio = parseFloat(document.getElementById('nuevoPrecio').value);
+    if(desc === "" || isNaN(precio) || precio <= 0){
+      alert("Ingresa descripción y precio válidos.");
+      return;
+    }
+    articulosGuardados.push({descripcion: desc, precio});
+    guardarArticulosLocal();
+    actualizarTablaArticulos();
+    actualizarSelectArticulos();
+    document.getElementById('nuevoDescripcion').value = "";
+    document.getElementById('nuevoPrecio').value = "";
+  });
+
+  // Agregar ítem a cotización
+  document.getElementById('btnAgregarItem').addEventListener('click', () => {
+    const select = document.getElementById('selectArticulos');
+    const idx = select.value;
+    const cantidad = parseInt(document.getElementById('cantidadArticulo').value);
+    if(idx === "" || isNaN(cantidad) || cantidad < 1){
+      alert("Selecciona un artículo y una cantidad válida.");
+      return;
+    }
+    const art = articulosGuardados[idx];
+    // Si ya está el artículo, suma cantidades
+    const existe = items.find(i => i.descripcion === art.descripcion);
+    if(existe){
+      existe.cantidad += cantidad;
+    } else {
+      items.push({descripcion: art.descripcion, precio: art.precio, cantidad});
+    }
+    actualizarTabla();
+    actualizarVistaPrevia();
+  });
+
+  // Actualizar tabla cotización
+  function actualizarTabla(){
+    const tbody = document.querySelector("#tablaCotizacion tbody");
+    tbody.innerHTML = "";
+    let subtotal = 0;
+    items.forEach((item, index) => {
+      const tr = document.createElement('tr');
+      const itemSubtotal = item.precio * item.cantidad;
+      subtotal += itemSubtotal;
+      tr.innerHTML = `
+        <td>${item.descripcion}</td>
+        <td class="right">${item.cantidad}</td>
+        <td class="right">$${formateaPrecio(item.precio)}</td>
+        <td class="right">$${formateaPrecio(itemSubtotal)}</td>
+        <td><button onclick="eliminarItem(${index})" class="small-btn" style="background:#ef4444;">Eliminar</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const iva = checkboxIVA.checked ? subtotal * 0.19 : 0;
+    const total = subtotal + iva;
+
+    document.getElementById('subtotal').textContent = `$${formateaPrecio(subtotal)}`;
+    document.getElementById('iva').textContent = `$${formateaPrecio(iva)}`;
+    document.getElementById('total').textContent = `$${formateaPrecio(total)}`;
+  }
+
+  // Eliminar item de cotización
+  function eliminarItem(index){
+    items.splice(index,1);
+    actualizarTabla();
+    actualizarVistaPrevia();
+  }
+
+  // Actualizar vista previa
+  function actualizarVistaPrevia(){
+    const empresaNombre = document.getElementById("empresaNombre").value.trim() || "Empresa";
+    const empresaRUT = document.getElementById("empresaRUT").value.trim() || "N/A";
+    const clienteNombre = document.getElementById("clienteNombre").value.trim() || "Cliente";
+    const clienteEmail = document.getElementById("clienteEmail").value.trim() || "email@cliente.cl";
+    const observaciones = document.getElementById("observaciones").value.trim() || "Ninguna";
+    const condiciones = document.getElementById("condiciones").value.trim() || "Ninguna";
+    const ivaAplicado = checkboxIVA.checked ? 0.19 : 0;
+
+    let subtotal = 0;
+    items.forEach(i => subtotal += i.precio * i.cantidad);
+    let iva = subtotal * ivaAplicado;
+    let total = subtotal + iva;
+
+    let logoHTML = logoBase64 ? `<img src="${logoBase64}" alt="Logo Empresa" style="height:60px;margin-bottom:10px;" />` : '';
+
+    const htmlPreview = `
+    <div style="font-family: Arial, sans-serif; color: #0d1b2a; padding: 20px;">
+      ${logoHTML}
+      <h2 style="color:#2563eb; margin-bottom: 3px;">${empresaNombre}</h2>
+      <p><b>RUT:</b> ${empresaRUT}</p>
+      <hr style="border-color:#2563eb;">
+      <p><b>Cotización N°:</b> ${numeroCotizacion}</p>
+      <p><b>Fecha:</b> ${new Date().toLocaleDateString()}</p>
+      <p><b>Cliente:</b> ${clienteNombre}</p>
+      <p><b>Email:</b> ${clienteEmail}</p>
+      <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+        <thead style="background-color:#2563eb; color: white;">
+          <tr>
+            <th style="padding: 8px; border: 1px solid #ddd;">Descripción</th>
+            <th style="padding: 8px; border: 1px solid #ddd; text-align:center;">Cantidad</th>
+            <th style="padding: 8px; border: 1px solid #ddd; text-align:right;">Precio Unitario (CLP)</th>
+            <th style="padding: 8px; border: 1px solid #ddd; text-align:right;">Subtotal (CLP)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${items.map(i => `
+            <tr>
+              <td style="padding: 8px; border: 1px solid #ddd;">${i.descripcion}</td>
+              <td style="padding: 8px; border: 1px solid #ddd; text-align:center;">${i.cantidad}</td>
+              <td style="padding: 8px; border: 1px solid #ddd; text-align:right;">$${formateaPrecio(i.precio)}</td>
+              <td style="padding: 8px; border: 1px solid #ddd; text-align:right;">$${formateaPrecio(i.precio*i.cantidad)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+        <tfoot style="font-weight: 700; background:#e0e7ff; color:#1e40af;">
+          <tr>
+            <td colspan="3" style="padding:8px; border: 1px solid #ddd; text-align:right;">Subtotal</td>
+            <td style="padding:8px; border: 1px solid #ddd; text-align:right;">$${formateaPrecio(subtotal)}</td>
+          </tr>
+          <tr>
+            <td colspan="3" style="padding:8px; border: 1px solid #ddd; text-align:right;">IVA (19%)</td>
+            <td style="padding:8px; border: 1px solid #ddd; text-align:right;">$${formateaPrecio(iva)}</td>
+          </tr>
+          <tr>
+            <td colspan="3" style="padding:8px; border: 1px solid #ddd; text-align:right;">Total</td>
+            <td style="padding:8px; border: 1px solid #ddd; text-align:right;">$${formateaPrecio(total)}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <h3 style="margin-top: 20px; color:#2563eb;">Observaciones</h3>
+      <p style="border:1px solid #cbd5e1; padding:10px; border-radius:6px;">${observaciones}</p>
+
+      <h3 style="margin-top: 20px; color:#2563eb;">Condiciones</h3>
+      <p style="border:1px solid #cbd5e1; padding:10px; border-radius:6px;">${condiciones}</p>
+    </div>
+    `;
+    vistaPrevia.srcdoc = htmlPreview;
+  }
+
+  // Guardar logo en Base64
+  document.getElementById('logoEmpresa').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event){
+      logoBase64 = event.target.result;
+      document.getElementById('logoPreview').src = logoBase64;
+      document.getElementById('logoPreview').style.display = 'inline-block';
+      actualizarVistaPrevia();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Actualizar vista previa cuando cambian inputs
+  ['empresaNombre', 'empresaRUT', 'clienteNombre', 'clienteEmail', 'observaciones', 'condiciones', 'checkboxIVA'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', actualizarVistaPrevia);
+    if(el.type === 'checkbox'){
+      el.addEventListener('change', actualizarVistaPrevia);
+    }
+  });
+
+  // Generar PDF con jsPDF
+  async function exportarPDF(){
+    if(items.length === 0){
+      alert("Agrega al menos un ítem para exportar PDF.");
+      return;
+    }
+    numeroCotizacion++;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({unit:'pt', format:'a4'});
+    const empresaNombre = document.getElementById("empresaNombre").value.trim() || "Empresa";
+    const empresaRUT = document.getElementById("empresaRUT").value.trim() || "N/A";
+    const clienteNombre = document.getElementById("clienteNombre").value.trim() || "Cliente";
+    const clienteEmail = document.getElementById("clienteEmail").value.trim() || "email@cliente.cl";
+    const observaciones = document.getElementById("observaciones").value.trim() || "Ninguna";
+    const condiciones = document.getElementById("condiciones").value.trim() || "Ninguna";
+    const ivaAplicado = checkboxIVA.checked ? 0.19 : 0;
+    const fecha = new Date().toLocaleDateString();
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    let margin = 40;
+    let y = margin;
+
+    // Logo
+    if(logoBase64){
+      try {
+        doc.addImage(logoBase64, 'PNG', margin, y, 100, 50);
+      } catch(e) {}
+    }
+
+    doc.setFontSize(24);
+    doc.setTextColor("#1e40af");
+    doc.setFont("helvetica", "bold");
+    doc.text(empresaNombre, pageWidth - margin - doc.getTextWidth(empresaNombre), y + 30);
+
+    y += 70;
+
+    doc.setDrawColor("#2563eb");
+    doc.setLineWidth(2);
+    doc.line(margin, y, pageWidth - margin, y);
+
+    y += 25;
+
+    doc.setFontSize(12);
+    doc.setTextColor("#0d1b2a");
+    doc.setFont("helvetica", "normal");
+    doc.text(`Cotización N°: ${numeroCotizacion}`, margin, y);
+    doc.text(`Fecha: ${fecha}`, pageWidth - margin - doc.getTextWidth(`Fecha: ${fecha}`), y);
+
+    y += 20;
+    doc.text(`RUT: ${empresaRUT}`, margin, y);
+    doc.text(`Cliente: ${clienteNombre}`, margin, y + 15);
+    doc.text(`Email: ${clienteEmail}`, margin, y + 30);
+
+    y += 50;
+
+    const columnas = [
+      {header: 'Descripción', dataKey: 'descripcion'},
+      {header: 'Cantidad', dataKey: 'cantidad', halign: 'center'},
+      {header: 'Precio Unitario', dataKey: 'precio', halign: 'right'},
+      {header: 'Subtotal', dataKey: 'subtotal', halign: 'right'},
+    ];
+
+    const filas = items.map(i => ({
+      descripcion: i.descripcion,
+      cantidad: i.cantidad.toString(),
+      precio: `$${formateaPrecio(i.precio)}`,
+      subtotal: `$${formateaPrecio(i.cantidad * i.precio)}`
+    }));
+
+    doc.autoTable({
+      startY: y,
+      head: [columnas.map(c => c.header)],
+      body: filas.map(f => columnas.map(c => f[c.dataKey])),
+      styles: {
+        fontSize: 10,
+        cellPadding: 6,
+        overflow: 'linebreak',
+        valign: 'middle',
+        textColor: '#0d1b2a',
+        fillColor: '#f9fafb',
+        lineColor: '#cbd5e1',
+        lineWidth: 0.5,
+      },
+      headStyles: {
+        fillColor: '#1e40af',
+        textColor: 'white',
+        fontStyle: 'bold',
+        fontSize: 12,
+        halign: 'center',
+      },
+      alternateRowStyles: {
+        fillColor: '#e0e7ff'
+      },
+      columnStyles: {
+        1: {halign: 'center', cellWidth: 60},
+        2: {halign: 'right', cellWidth: 90},
+        3: {halign: 'right', cellWidth: 90},
+      },
+      margin: {left: margin, right: margin},
+    });
+
+    y = doc.lastAutoTable.finalY + 20;
+
+    const subtotalCalc = items.reduce((acc,i) => acc + i.cantidad*i.precio, 0);
+    const iva = subtotalCalc * ivaAplicado;
+    const total = subtotalCalc + iva;
+
+    doc.setDrawColor("#2563eb");
+    doc.setFillColor("#e0e7ff");
+    doc.rect(pageWidth - margin - 210, y, 210, 70, 'F');
+
+    doc.setFontSize(12);
+    doc.setTextColor("#1e40af");
+    doc.setFont("helvetica", "bold");
+    doc.text("Subtotal:", pageWidth - margin - 200, y + 20);
+    doc.text("IVA (19%):", pageWidth - margin - 200, y + 40);
+    doc.text("Total:", pageWidth - margin - 200, y + 60);
+
+    doc.setFontSize(12);
+    doc.setTextColor("#0d1b2a");
+    doc.setFont("helvetica", "normal");
+    doc.text(`$${formateaPrecio(subtotalCalc)}`, pageWidth - margin - 20, y + 20, {align: 'right'});
+    doc.text(`$${formateaPrecio(iva)}`, pageWidth - margin - 20, y + 40, {align: 'right'});
+    doc.setFont("helvetica", "bold");
+    doc.text(`$${formateaPrecio(total)}`, pageWidth - margin - 20, y + 60, {align: 'right'});
+
+    y += 100;
+
+    doc.setFillColor("#e0e7ff");
+    doc.setDrawColor("#2563eb");
+    doc.rect(margin, y, pageWidth - margin*2, 60, 'F');
+    doc.setTextColor("#1e40af");
+    doc.setFontSize(13);
+    doc.setFont("helvetica", "bold");
+    doc.text("Observaciones:", margin + 8, y + 18);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor("#0d1b2a");
+    let obsText = doc.splitTextToSize(observaciones, pageWidth - margin*2 - 20);
+    doc.text(obsText, margin + 8, y + 35);
+
+    y += 80;
+
+    doc.setFillColor("#e0e7ff");
+    doc.setDrawColor("#2563eb");
+    doc.rect(margin, y, pageWidth - margin*2, 60, 'F');
+    doc.setTextColor("#1e40af");
+    doc.setFontSize(13);
+    doc.setFont("helvetica", "bold");
+    doc.text("Condiciones:", margin + 8, y + 18);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor("#0d1b2a");
+    let condText = doc.splitTextToSize(condiciones, pageWidth - margin*2 - 20);
+    doc.text(condText, margin + 8, y + 35);
+
+    const pageHeight = doc.internal.pageSize.getHeight();
+    doc.setFontSize(9);
+    doc.setTextColor("#7b93c2");
+    doc.setFont("helvetica", "italic");
+    const footerText = `APP Jonas - Cotización generada automáticamente - ${new Date().toLocaleString()}`;
+    doc.text(footerText, pageWidth/2, pageHeight - 20, {align: 'center'});
+
+    doc.save(`Cotizacion_${numeroCotizacion}.pdf`);
+  }
+
+  // Enviar por WhatsApp (abre en web)
+  function enviarWhatsApp(){
+    if(items.length === 0){
+      alert("Agrega artículos antes de enviar.");
+      return;
+    }
+    const clienteNombre = encodeURIComponent(document.getElementById("clienteNombre").value.trim() || "Cliente");
+    const telefono = prompt("Ingresa teléfono con código país (Ej: +56912345678):");
+    if(!telefono) return;
+
+    let mensaje = `Hola ${clienteNombre}, te envío la cotización:\n\n`;
+    items.forEach(i => {
+      mensaje += `- ${i.descripcion} x${i.cantidad} = $${formateaPrecio(i.precio*i.cantidad)}\n`;
+    });
+    const subtotal = items.reduce((acc,i) => acc + i.precio*i.cantidad, 0);
+    const iva = checkboxIVA.checked ? subtotal * 0.19 : 0;
+    const total = subtotal + iva;
+    mensaje += `\nSubtotal: $${formateaPrecio(subtotal)}`;
+    mensaje += `\nIVA (19%): $${formateaPrecio(iva)}`;
+    mensaje += `\nTotal: $${formateaPrecio(total)}\n\nGracias por preferirnos.`;
+
+    const url = `https://wa.me/${telefono.replace(/\D/g, '')}?text=${encodeURIComponent(mensaje)}`;
+    window.open(url, '_blank');
+  }
+
+  // Enviar por correo (abre cliente mail)
+  function enviarCorreo(){
+    if(items.length === 0){
+      alert("Agrega artículos antes de enviar.");
+      return;
+    }
+    const email = document.getElementById("clienteEmail").value.trim();
+    if(email === ""){
+      alert("Ingresa el email del cliente.");
+      return;
+    }
+    const asunto = encodeURIComponent("Cotización APP Jonas");
+    let cuerpo = `Hola,\n\nAquí te envío la cotización:\n\n`;
+    items.forEach(i => {
+      cuerpo += `- ${i.descripcion} x${i.cantidad} = $${formateaPrecio(i.precio*i.cantidad)}\n`;
+    });
+    const subtotal = items.reduce((acc,i) => acc + i.precio*i.cantidad, 0);
+    const iva = checkboxIVA.checked ? subtotal * 0.19 : 0;
+    const total = subtotal + iva;
+    cuerpo += `\nSubtotal: $${formateaPrecio(subtotal)}`;
+    cuerpo += `\nIVA (19%): $${formateaPrecio(iva)}`;
+    cuerpo += `\nTotal: $${formateaPrecio(total)}\n\nSaludos cordiales.`;
+
+    const mailto = `mailto:${email}?subject=${asunto}&body=${encodeURIComponent(cuerpo)}`;
+    window.location.href = mailto;
+  }
+
+  // Eventos botones enviar
+  document.getElementById('btnExportarPDF').addEventListener('click', exportarPDF);
+  document.getElementById('btnEnviarWhatsApp').addEventListener('click', enviarWhatsApp);
+  document.getElementById('btnEnviarCorreo').addEventListener('click', enviarCorreo);
+
+  // Inicializar
+  function init(){
+    cargarArticulosLocal();
+    actualizarTablaArticulos();
+    actualizarSelectArticulos();
+    actualizarVistaPrevia();
+  }
+  init();
+
+  // Exponer funciones para botones eliminar dinámicos
+  window.eliminarArticulo = eliminarArticulo;
+  window.eliminarItem = eliminarItem;
+</script>
+</body>
+</html>
